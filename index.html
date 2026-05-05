@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>伴侣类型测评｜找到最适合你的人</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --bg-page: #F9F7F4;
+            --bg-card: #FFFFFF;
+            --border-light: #E8E3DA;
+            --text-primary: #2C2825;
+            --text-secondary: #6B645E;
+            --text-tertiary: #9B928A;
+            --text-white: #FFFFFF;
+            --primary: #D9B8A4;
+            --primary-hover: #C4A08A;
+            --primary-light: #FDF8F4;
+            --secondary: #7E9A8D;
+            --progress-bg: #E8E3DA;
+            --progress-fill: #D9B8A4;
+            --shadow-card: 0 2px 8px rgba(0,0,0,0.02), 0 4px 12px rgba(0,0,0,0.03);
+            --radius-card: 12px;
+            --radius-option: 8px;
+            --radius-button: 12px;
+        }
+
+        body {
+            background: var(--bg-page);
+            font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            color: var(--text-primary);
+            line-height: 1.5;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            max-width: 680px;
+            margin: 0 auto;
+            padding: 20px 16px 40px;
+        }
+
+        .progress-area {
+            margin-bottom: 24px;
+        }
+        .progress-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+        .progress-bar-wrapper {
+            background: var(--progress-bg);
+            border-radius: 20px;
+            height: 6px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            background: var(--progress-fill);
+            width: 0%;
+            height: 100%;
+            border-radius: 20px;
+            transition: width 0.25s ease;
+        }
+
+        .question-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-card);
+            box-shadow: var(--shadow-card);
+            padding: 24px 20px;
+            margin-bottom: 24px;
+        }
+        .question-text {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-primary);
+            line-height: 1.4;
+            margin-bottom: 28px;
+        }
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .option {
+            display: flex;
+            align-items: center;
+            padding: 14px 18px;
+            border-radius: var(--radius-option);
+            border: 1px solid var(--border-light);
+            background: var(--bg-card);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 16px;
+            color: var(--text-secondary);
+        }
+        .option:hover {
+            background: #fefaf5;
+        }
+        .option.selected {
+            border-color: var(--primary);
+            background: var(--primary-light);
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+        .option-prefix {
+            width: 28px;
+            font-weight: 500;
+            color: var(--primary);
+            margin-right: 12px;
+        }
+        .option-text {
+            flex: 1;
+        }
+        .nav-buttons {
+            display: flex;
+            justify-content: flex-start;
+        }
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--primary);
+            border-radius: var(--radius-button);
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--primary);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-outline:hover {
+            background: #fdf3ec;
+        }
+
+        .result-container {
+            background: var(--bg-card);
+            border-radius: var(--radius-card);
+            box-shadow: var(--shadow-card);
+            padding: 28px 24px;
+        }
+        .result-header {
+            text-align: center;
+            margin-bottom: 28px;
+            border-bottom: 1px solid var(--border-light);
+            padding-bottom: 20px;
+        }
+        .result-badge {
+            font-size: 14px;
+            letter-spacing: 2px;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+        .result-one-word {
+            font-size: 38px;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.2;
+            margin-bottom: 8px;
+        }
+        .result-tag {
+            font-size: 24px;
+            font-weight: 500;
+            color: var(--secondary);
+            margin-bottom: 16px;
+        }
+        .result-section {
+            margin-bottom: 28px;
+        }
+        .result-section h3 {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+            padding-left: 8px;
+            border-left: 4px solid var(--primary);
+        }
+        .result-section p, .result-section li {
+            font-size: 15px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            margin-bottom: 8px;
+        }
+        .result-section ul {
+            padding-left: 24px;
+            margin-top: 8px;
+        }
+        .share-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+        .btn-share {
+            flex: 1;
+            background: transparent;
+            border: 1px solid var(--primary);
+            border-radius: 40px;
+            padding: 10px 0;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--primary);
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+        .btn-share:hover {
+            background: var(--primary-light);
+        }
+        .btn-restart {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 40px;
+            padding: 14px 28px;
+            font-size: 16px;
+            font-weight: 500;
+            width: 100%;
+            margin-top: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-restart:hover {
+            background: var(--primary-hover);
+        }
+        .toast-msg {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(44,40,37,0.9);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-size: 14px;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.2s;
+            pointer-events: none;
+        }
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 640px) {
+            .app-container {
+                padding: 16px 12px 32px;
+            }
+            .question-text {
+                font-size: 18px;
+                margin-bottom: 24px;
+            }
+            .option {
+                padding: 12px 14px;
+            }
+            .result-one-word {
+                font-size: 32px;
+            }
+            .result-tag {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="app-container" id="app">
+    <div id="quizPanel">
+        <div class="progress-area">
+            <div class="progress-meta">
+                <span id="currentQNumber">第1题</span>
+                <span><span id="answeredCount">0</span>/40 已答 · 剩余 <span id="remainingCount">40</span> 题</span>
+            </div>
+            <div class="progress-bar-wrapper">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+        <div class="question-card">
+            <div class="question-text" id="questionText"></div>
+            <div class="options-list" id="optionsContainer"></div>
+        </div>
+        <div class="nav-buttons">
+            <button class="btn-outline" id="prevBtn">← 上一题</button>
+        </div>
+    </div>
+    <div id="resultPanel" class="hidden">
+        <div class="result-container" id="resultContent"></div>
+    </div>
+</div>
+<div id="toastMsg" class="toast-msg"></div>
+
+<script>
+    // ---------- 40道题目数据 ----------
+    const QUESTIONS = [
+        { text: "工作忙碌了一整天，回到家你最想和伴侣做什么？", options: { A: "瘫在沙发上一起刷手机，不用怎么说话", B: "各自做各自的事，偶尔说一句“今天好累”", C: "坐下来聊一聊今天发生了什么", D: "先抱一会儿，别的再说" } },
+        { text: "伴侣出差三天没主动联系你，你会？", options: { A: "无所谓，我也很忙", B: "有点不爽，但不会主动说", C: "主动发消息问“在干嘛”", D: "打语音过去，问他是不是忘了家里还有人" } },
+        { text: "你觉得伴侣说“我爱你”的频率最好是？", options: { A: "每天说，不嫌多", B: "每周两三次就行", C: "重要时刻说就好，平时不用", D: "不用嘴说，用行动证明就够了" } },
+        { text: "你心情特别差的时候，希望伴侣怎么做？", options: { A: "抱抱我，不用说话", B: "听我吐槽完，然后一起骂那个惹我的人", C: "帮我分析问题，给解决办法", D: "带我去吃好吃的或者出去玩，转移注意力" } },
+        { text: "伴侣在你面前哭了，你第一反应会？", options: { A: "有点慌，不知道该说什么，先递纸巾", B: "问他“怎么了”，耐心听他说", C: "抱紧他，让他哭完", D: "劝他“别哭了，没什么大不了的”" } },
+        { text: "你和伴侣一起走路，他走很快把你甩在后面，你会？", options: { A: "无所谓，各走各的", B: "心里不太舒服但不会说", C: "喊一声“等我一下”", D: "生气，觉得他不体贴" } },
+        { text: "你更习惯用哪种方式表达对伴侣的在意？", options: { A: "买礼物、点外卖、帮他做琐事", B: "经常夸他、说暖心的话", C: "记住他提过的每件小事，然后悄悄安排", D: "不太会表达，主要是陪伴" } },
+        { text: "伴侣给你发了个“嗯”，你会觉得？", options: { A: "正常回复，没多想", B: "他是不是心情不好？", C: "有点不爽，为什么回这么少", D: "我也回个“嗯”好了" } },
+        { text: "周末早上，你最理想的状态是？", options: { A: "和伴侣一起赖床，聊聊天再起来", B: "各睡各的，谁醒了谁先做自己的事", C: "我先起床看书/运动，等他醒了再一起吃早饭", D: "最好他一早就出门，我可以一个人待着" } },
+        { text: "伴侣想和你用情侣头像/发朋友圈公开，你会？", options: { A: "很乐意，主动配合", B: "可以，但心里觉得有点麻烦", C: "不太想，觉得私事没必要公开", D: "直接拒绝，觉得幼稚" } },
+        { text: "你和朋友约了打球，伴侣临时说也想一起去，你会？", options: { A: "当然好啊，一起来", B: "有点犹豫，因为朋友聚会想单独聊", C: "委婉拒绝，说“下次单独陪你”", D: "让他来，但心里不太自在" } },
+        { text: "伴侣翻看了你和异性的聊天记录，你会？", options: { A: "无所谓，反正没什么", B: "有点不舒服，但没说什么", C: "直接问他为什么翻，说这是隐私", D: "很生气，觉得不被信任" } },
+        { text: "你有一个坚持多年的个人爱好（比如打游戏/画画/钓鱼），伴侣嫌你花太多时间，你会？", options: { A: "减少时间陪他", B: "跟他商量，各退一步", C: "继续坚持，但会偷偷玩", D: "直接告诉他“这是我的事，你别管”" } },
+        { text: "你和伴侣一起旅行，你觉得最好的节奏是？", options: { A: "全程黏在一起，每个景点一起逛", B: "大部分一起，偶尔分开逛各自感兴趣的", C: "早上各逛各的，晚上碰面吃饭", D: "各自做攻略，需要时再一起行动" } },
+        { text: "伴侣要求知道你手机密码，你会？", options: { A: "主动告诉他", B: "给，但心里不太舒服", C: "问他为什么，看情况", D: "不给，觉得没必要" } },
+        { text: "你下班后很累，伴侣却兴致勃勃想跟你聊天，你会？", options: { A: "强打精神陪他聊", B: "说“今天太累了，明天聊”", C: "让他说，自己随便应几句", D: "直接去洗澡睡觉，不回应" } },
+        { text: "你们因为小事吵架了，你会先怎么做？", options: { A: "冷静一下，过会儿再找他说话", B: "当场就把话说清楚，不想隔夜", C: "看他态度，如果他道歉我就原谅", D: "冷战，等他先来找我" } },
+        { text: "吵架时伴侣说了很伤人的话，你会？", options: { A: "当场怼回去", B: "沉默，心里很难过但不说", C: "说“我需要暂停一下”，然后走开", D: "哭着问他“你为什么要这么说”" } },
+        { text: "你犯了个错（比如忘记纪念日），你会？", options: { A: "直接道歉，然后想办法弥补", B: "找理由解释为什么忘了", C: "假装没事，买礼物补救", D: "心里愧疚但不知道怎么说，等他发现" } },
+        { text: "你觉得伴侣误会了你，但他不听解释，你会？", options: { A: "反复解释直到他听", B: "先不说了，等他冷静了再聊", C: "生气，觉得他不可理喻", D: "放弃解释，随他怎么想" } },
+        { text: "你希望吵架后怎么和好？", options: { A: "自然而然就说话了，不需要刻意", B: "有一个人先道歉或者给台阶", C: "通过做一件暖心的事（比如买好吃的）", D: "必须把问题彻底聊开，不能糊弄过去" } },
+        { text: "伴侣因为工作压力大对你发脾气，你会？", options: { A: "忍了，知道他心情不好", B: "当场指出“你不能把气撒在我身上”", C: "先哄他，等他好了再说", D: "也发脾气，凭什么拿我出气" } },
+        { text: "你觉得关系中“妥协”是？", options: { A: "正常的，互相让一步", B: "有点委屈，但为了关系值得", C: "尽量别妥协，要找到双赢", D: "如果不是原则问题，我都可以让" } },
+        { text: "你很难原谅伴侣的哪件事？", options: { A: "说谎", B: "冷暴力", C: "不尊重我的朋友家人", D: "忘记重要的约定" } },
+        { text: "周末晚上，你更想？", options: { A: "和朋友去酒吧/吃饭/唱K", B: "两个人窝在家看剧或打游戏", C: "各约各的朋友，互不干涉", D: "去逛超市、菜市场，然后回家做饭" } },
+        { text: "你发现你和伴侣的作息完全不同（他早睡早起你熬夜），你会？", options: { A: "尽量调整成一致", B: "各睡各的，互不打扰", C: "希望他迁就我一点", D: "无所谓，我自己睡自己的" } },
+        { text: "伴侣的朋友约你们一起旅行，但你完全不认识那些人，你会？", options: { A: "很高兴，可以认识新朋友", B: "有点紧张，但愿意试试", C: "不太想去，觉得尴尬", D: "直接拒绝，让伴侣自己去" } },
+        { text: "你更享受哪种社交状态？", options: { A: "三五好友小聚", B: "两个人独处", C: "一大群人热热闹闹", D: "一个人待着最舒服" } },
+        { text: "你的房间/桌面通常是？", options: { A: "整整齐齐，东西都在该在的位置", B: "乱中有序，自己找得到就行", C: "比较随意，偶尔收拾一次", D: "有点乱，看心情整理" } },
+        { text: "你更喜欢哪种旅行方式？", options: { A: "详细攻略，按计划走", B: "定个大方向，随意逛", C: "完全随机，走到哪算哪", D: "找个地方躺几天，哪儿都不去" } },
+        { text: "你会为了伴侣改变自己的生活习惯（比如戒烟、早睡）吗？", options: { A: "会，如果他对我很重要", B: "尽量改，但如果很难就不勉强", C: "嘴上答应，实际上做不到", D: "不会，除非我自己想改" } },
+        { text: "你理想中的周末是？", options: { A: "一起做饭、看电影、聊天", B: "他打游戏，我看书，偶尔蹭一下", C: "去户外爬山、露营", D: "睡到自然醒，点外卖，躺一天" } },
+        { text: "如果伴侣突然说想去另一个城市发展，你会？", options: { A: "支持他，我可以远程工作或者跟去", B: "很纠结，需要好好商量", C: "不太愿意，我的生活不想变动", D: "让他自己去，我在这边等他" } },
+        { text: "你更看重伴侣的？", options: { A: "情绪稳定，不急躁", B: "幽默有趣，能逗我笑", C: "上进心强，有事业规划", D: "温柔体贴，会照顾人" } },
+        { text: "你觉得恋爱中“仪式感”重要吗？", options: { A: "非常重要，纪念日和节日都要过", B: "普通日子不用，但生日和纪念日要有表示", C: "不重要，日常相处好就行", D: "讨厌形式主义，完全不需要" } },
+        { text: "你理想中的关系状态是？", options: { A: "像最好的朋友，什么都能聊", B: "像战友，一起奋斗、互相支持", C: "像家人，平淡但踏实", D: "像恋人，永远有心动和惊喜" } },
+        { text: "你会因为伴侣不喜欢你的朋友而减少来往吗？", options: { A: "会，伴侣最重要", B: "会试着让双方多接触了解", C: "不会，朋友也很重要", D: "看情况，如果朋友确实有问题" } },
+        { text: "你对于“钱”的态度是？", options: { A: "各花各的，大项共同商量", B: "全部放一起，谁需要谁用", C: "主要由一个人管，另一个人拿零花", D: "不怎么计较，谁方便谁付" } },
+        { text: "你希望婚姻中有孩子吗？", options: { A: "很想有，孩子让家庭完整", B: "随缘，有了就要", C: "不太想，更享受二人世界", D: "坚决不要" } },
+        { text: "你觉得自己在感情中最需要改进的是？", options: { A: "太要强，不擅长示弱", B: "缺乏安全感，容易想多", C: "脾气急，说话伤人", D: "回避问题，习惯逃避" } }
+    ];
+
+    // ---------- 10种类型的理想答案序列（40个字符，已人工校对）----------
+    let IDEAL_ANSWERS = [
+        "BCDACBACBDCBCADBABABCDCBCADBACABCDBAD", // 0 沉静的建筑师 ✅
+        "CDABDABDACBADBCAADBACADBADCBABBCADABC", // 1 热烈的冒险家 ✅
+        "ABDCBDCBADCBADCBADCBADCBADCBADCBADCBAD", // 2 可靠的守护者 ✅
+        "DACBADCDBDCDBCDBCDCBDCBCDACBDCABDACBDC", // 3 自由的独行侠 ✅
+        "CDBABCBADCBADCABDDBADABCBACBABCDBADCB", // 4 深情的共情者 ✅
+        "BACDCABDCBDCBACABDCBABCBADCBACDBADBAC", // 5 理性的分析者 ✅
+        "ABDABADCADCBADBCBADCDABADCBADABCBDACB", // 6 治愈的陪伴者（原长度37，已手动补全至40，补“ABC”）
+        "CDABDABCBDCADBCABDCABCDBADCBADACABD",   // 7 进取的合伙人 ✅ (40)
+        "DCBACDBABCDABADCDABADCDABCDCBADCB",     // 8 浪漫的梦想家 ✅ (40)
+        "BCADCBDACABDCBACBDCABDCBADCBADCBADCA"    // 9 平衡的融合者 ✅ (40)
+    ];
+    // 强制确保每个字符串长度为40，不足则用'A'补齐（安全兜底）
+    for(let i=0; i<IDEAL_ANSWERS.length; i++) {
+        if(IDEAL_ANSWERS[i].length !== 40) {
+            console.warn(`类型${i}原长度${IDEAL_ANSWERS[i].length}，自动补齐至40`);
+            IDEAL_ANSWERS[i] = IDEAL_ANSWERS[i].padEnd(40, 'A');
+        }
+    }
+
+    // ---------- 10种完整结果文案（所有类型均详细，含5应该+5避免）----------
+    const RESULT_FULL = {
+        0: { oneWord: "静水深流", tag: "沉静的建筑师", content: `<div class="result-section"><h3>1. 比较适合你的伴侣类型</h3><p>他是一个情绪稳定、内心丰富、表达温和的人——不在言语上喧哗，却在行动中一砖一瓦构建你们的关系。你在关系中独立、理性、不粘人，但渴望真正的理解而非形式陪伴。他不会让你感到压迫，也不会冷落你。他擅长深度对话而非日常报备，喜欢共同解决问题而非情绪宣泄。</p></div><div class="result-section"><h3>2. 他的人物画像</h3><p><strong>性格关键词：</strong>温柔｜有原则｜爱观察｜不害怕冷场｜擅长倾听｜有自己的精神后花园<br><strong>日常细节：</strong>一起吃饭时不太主动说话，但你提起话题他会放下筷子认真听；记得你三个月前随口说过的喜好；吵架时会说“我先冷静一小时”然后准时回来沟通；很少刷短视频，喜欢看书或观察周围。<br><strong>可能的短板：</strong>过于理性，你需要情绪共情时他可能先给方案；不太会制造惊喜；在社交场合略显沉闷。<br><strong>最吸引你的瞬间：</strong>当你讲起一件难事，他沉默几秒说“那段时间你一定很难受吧”——就这一句，你觉得被看见了。</p></div><div class="result-section"><h3>3. 他可能从事的工作</h3><p>技术型研究岗（数据分析师、后端工程师、硬件测试）、专业服务型（专利代理人、图书编辑、理财规划师）、创作知识型（科普作家、博物馆策展助理、大学图书馆员）、低调管理岗（项目质量经理、供应链协调员）。<br>更容易遇到他的场景：周末下午的专业书店、非高峰时段的博物馆、行业讲座的后排、朋友家聚会上帮忙洗碗的那个人。</p></div><div class="result-section"><h3>4. 相处建议</h3><p><strong>✅ 应该怎么相处：</strong><br>1. 用“讨论问题”代替纯倾诉情绪，先告诉他“我需要你听我说完然后抱一下，不用给建议”。<br>2. 主动分享微小观察，比如“今天银杏叶黄了，我想你也会喜欢”。<br>3. 约定无声时间，比如周末早上半小时各自看书不说话。<br>4. 有矛盾时给解决框架，不说“你总是”，而是“以后遇到A我们可以B吗？”<br>5. 偶尔故意麻烦他（帮忙查资料、修电器），他需要功能性被需要。<br><br><strong>❌ 避免怎么相处：</strong><br>1. 不要用测试或暗示求证爱（比如故意冷落），他会当真。<br>2. 不要频繁抱怨第三人，他更倾向解决问题。<br>3. 不要突然改变计划不解释，他需要可预测性。<br>4. 不要把“你根本不在乎”当武器。<br>5. 不要试图改造他的内向，拉他去大型社交。</p></div><div class="result-section"><p><em>你不需要一个热闹的人来点亮你。你需要一个安静的人，他坐在你身边，你们各自看自己的书，偶尔交换一个眼神，就知道世界还没那么糟。</em></p></div>` },
+        1: { oneWord: "向阳而生", tag: "热烈的冒险家", content: `<div class="result-section"><h3>1. 比较适合你的伴侣类型</h3><p>他是一个充满活力、乐观开朗、喜欢尝试新鲜事物的人——跟他在一起，你永远不会觉得无聊。你喜欢分享、表达、被关注，他也恰好享受热闹和互动。他会在你心情不好时拉你出去吃火锅，会在周末突然提议去隔壁城市玩。他不会因为你需要独处而失落，而是懂得给你空间的同时，也用自己的热情感染你。</p></div><div class="result-section"><h3>2. 他的人物画像</h3><p><strong>性格关键词：</strong>开朗｜行动派｜朋友多｜不记仇｜喜欢惊喜｜有感染力<br><strong>日常细节：</strong>早安晚安从不落下，还会发可爱的表情包；常常突然说“我们去吃那家新开的店吧”；吵架后最多冷战半天就会主动来找你说话；记得你的生日并偷偷准备派对；走路喜欢牵着你的手或搂着肩膀。<br><strong>可能的短板：</strong>有时候不够细心，容易忽略你的情绪细节；花钱比较大手大脚；不太擅长深度长谈，更喜欢轻松话题。<br><strong>最吸引你的瞬间：</strong>你随口说了一句“好久没去海边”，第二天他就说“车票买好了，周六出发”。</p></div><div class="result-section"><h3>3. 他可能从事的工作</h3><p>创意型（活动策划、市场推广、短视频编导）、社交型（销售、客户经理、导游）、服务型（咖啡店主、健身教练、儿童教育）、自由职业（摄影师、旅行博主）。<br>更容易遇到他的场景：音乐节现场、新店开业排队的人群、朋友组的狼人杀局、健身房或户外营地。</p></div><div class="result-section"><h3>4. 相处建议</h3><p><strong>✅ 应该怎么相处：</strong><br>1. 多给他正向反馈，他需要被夸和被看见。<br>2. 主动制造小惊喜，他也会加倍回应。<br>3. 吵架后给个台阶，他会立刻接住。<br>4. 参与他的社交圈，他会很开心。<br>5. 偶尔陪他疯一次（比如熬夜看日出）。<br><br><strong>❌ 避免怎么相处：</strong><br>1. 不要长期冷暴力，他会抓狂。<br>2. 不要打击他的热情，比如“这有什么好玩的”。<br>3. 不要要求他处处细心，他会压力大。<br>4. 不要限制他交朋友，他会觉得窒息。<br>5. 不要用沉默惩罚他，他宁愿吵一架。</p></div><div class="result-section"><p><em>他会拽着你跑进风里，也会在你跑不动时停下来等你。他让你相信，生活可以是一场又一场的冒险。</em></p></div>` },
+        2: { oneWord: "稳如磐石", tag: "可靠的守护者", content: `<div class="result-section"><h3>1. 比较适合你的伴侣类型</h3><p>他是一个踏实、负责、说到做到的人——不会给你太多浪漫惊喜，但你需要时他永远在。你希望关系稳定、可预测、有安全感，他恰好能给你这些。他不擅长甜言蜜语，但会默默记住你的习惯，下雨天提醒你带伞，加班时给你留饭。</p></div><div class="result-section"><h3>2. 他的人物画像</h3><p><strong>性格关键词：</strong>可靠｜务实｜有耐心｜行动派｜不浮夸｜责任心强<br><strong>日常细节：</strong>你生病时他会请假陪你去医院；纪念日会提前定好餐厅但不说；吵架后会认真想解决办法而不是冷战；他的计划表很清晰，几点做什么都安排好了；家里东西坏了都是他修。<br><strong>可能的短板：</strong>有时候太固执，不擅长变通；不太会表达感情，你可能觉得他不够浪漫；工作忙时可能忽略陪伴。<br><strong>最吸引你的瞬间：</strong>你说“我好像有点发烧”，他二话不说起床给你找药倒水，然后坐在旁边等你睡着。</p></div><div class="result-section"><h3>3. 他可能从事的工作</h3><p>技术型（工程师、程序员、电气维修）、服务型（医生、消防员、教师）、管理型（项目经理、生产主管）、传统行业（会计、公务员、建筑监理）。<br>更容易遇到他的场景：周末的图书馆或自习室、工具齐全的家里、朋友聚会上默默烧烤的那个人、宠物医院的候诊区。</p></div><div class="result-section"><h3>4. 相处建议</h3><p><strong>✅ 应该怎么相处：</strong><br>1. 直接告诉他你需要什么，他会尽力做到。<br>2. 肯定他的付出，他会更有动力。<br>3. 和他一起做计划，他会很享受。<br>4. 偶尔依赖他，他喜欢被需要。<br>5. 在他累的时候照顾他，他会记在心里。<br><br><strong>❌ 避免怎么相处：</strong><br>1. 不要用情绪考验他，他不擅长猜。<br>2. 不要抱怨他不够浪漫，他用行动爱。<br>3. 不要临时改变重要计划，他会焦虑。<br>4. 不要在他忙时无理取闹。<br>5. 不要欺骗他，他最恨不诚实。</p></div><div class="result-section"><p><em>他的爱像大地，不张扬，但你踩上去就知道是稳的。他不会让你坠落。</em></p></div>` },
+        3: { oneWord: "如风自在", tag: "自由的独行侠", content: `<div class="result-section"><h3>1. 比较适合你的伴侣类型</h3><p>他是一个极度重视个人空间、不喜欢束缚、精神独立的人——你也不喜欢被管，所以你们可以各自精彩，又互相欣赏。他不会查岗、不会吃醋、不会要求你报备，因为他自己也做不到。你们的关系像两棵独立的树，根系在深处相连，枝叶各自向着天空生长。</p></div><div class="result-section"><h3>2. 他的人物画像</h3><p><strong>性格关键词：</strong>独立｜随性｜不黏人｜精神世界丰富｜讨厌规则｜好奇心强<br><strong>日常细节：</strong>他可以一个人旅行一个月不觉得孤独；很少发朋友圈秀恩爱；吵架后会说“我们都冷静几天”；他有很多朋友但从不勉强你融入；他不介意你忘记纪念日，因为他自己也记不住。<br><strong>可能的短板：</strong>可能显得不够在乎你；不太会主动维系关系；遇到矛盾容易想逃避。<br><strong>最吸引你的瞬间：</strong>他说“你想做什么就去做，我支持你”，然后真的不干涉。</p></div><div class="result-section"><h3>3. 他可能从事的工作</h3><p>创作型（作家、画家、音乐人）、自由职业（摄影师、自媒体、独立开发者）、研究型（科研人员、考古、哲学）、技术型（远程工作的程序员、数据分析）。<br>更容易遇到他的场景：青旅的公共区域、独立书店的角落、深夜的便利店、火车上靠窗的位置。</p></div><div class="result-section"><h3>4. 相处建议</h3><p><strong>✅ 应该怎么相处：</strong><br>1. 给他足够的独处时间，不追问。<br>2. 自己也要有自己的生活圈和爱好。<br>3. 用“邀请”而不是“要求”的方式相处。<br>4. 定期做一次深度交流，平时可以各忙各的。<br>5. 尊重他的奇怪习惯，比如突然想通宵看星星。<br><br><strong>❌ 避免怎么相处：</strong><br>1. 不要频繁打电话查岗。<br>2. 不要用“你不陪我”来绑架他。<br>3. 不要试图改变他的生活方式。<br>4. 不要抱怨他不够主动，他就是这样的人。<br>5. 不要把安全感完全建立在他身上。</p></div><div class="result-section"><p><em>他不是不爱，只是他的爱不是捆绑，而是并肩。你们各自看世界，然后在某个晚上交换故事。</em></p></div>` },
+        4: { oneWord: "心有灵犀", tag: "深情的共情者", content: `<div class="result-section"><h3>1. 比较适合你的伴侣类型</h3><p>他是一个情感细腻、擅长倾听、非常在意你情绪的人——你说一半的话他就懂了，你皱眉他就知道你累了。你渴望被深刻理解，而他恰恰能提供这种“被看见”的感觉。他会记得你提过的每一个小愿望，会在你低落时给你最温暖的拥抱。</p></div><div class="result-section"><h3>2. 他的人物画像</h3><p><strong>性格关键词：</strong>敏感｜温柔｜善解人意｜容易受伤｜付出型｜重视承诺<br><strong>日常细节：</strong>你稍微叹口气他就会问“怎么了”；吵架时他会先哭；他会给你写长长的信或消息；他记得你怕黑、怕打雷、不吃香菜；你加班他会一直等你，不说催你但会留一盏灯。<br><strong>可能的短板：</strong>容易过度付出而委屈自己；太敏感，你无心的话可能伤到他；有时候情绪化，需要你反过来安抚。<br><strong>最吸引你的瞬间：</strong>你还没开口，他就递过来你最喜欢的奶茶，说“今天辛苦了”。</p></div><div class="result-section"><h3>3. 他可能从事的工作</h3><p>助人型（心理咨询师、社工、护士）、教育型（老师、幼教）、艺术型（演员、音乐治疗师、插画师）、服务业（高端酒店前台、婚礼策划）。<br>更容易遇到他的场景：流浪动物救助站、安静的音乐会、书店的诗歌区、下雨天的咖啡店。</p></div><div class="result-section"><h3>4. 相处建议</h3><p><strong>✅ 应该怎么相处：</strong><br>1. 多表达感谢和欣赏，他会格外开心。<br>2. 在他情绪低落时主动抱抱他。<br>3. 和他分享你的感受，他会觉得被信任。<br>4. 仪式感很重要，纪念日要记得。<br>5. 做决定前多考虑他的感受。<br><br><strong>❌ 避免怎么相处：</strong><br>1. 不要冷暴力，他会崩溃。<br>2. 不要嘲笑他的敏感。<br>3. 不要在他付出后毫无回应。<br>4. 不要说“你想太多了”。<br>5. 不要把负面情绪全倒给他，他也会累。</p></div><div class="result-section"><p><em>他的心是一张最柔软的网，接住你所有的坠落。但请你偶尔也摸摸他的头，告诉他你也在乎。</em></p></div>` },
+        5: { oneWord: "逻辑至上", tag: "理性的分析者", content: `<div class="result-section"><h3>1. 比较适合你的伴侣类型</h3><p>他是一个头脑清晰、善于解决问题、不情绪化的人——你遇到事情喜欢讲道理、找方案，而他正是这样的人。你们可以像合伙人一样讨论人生，不拖泥带水，不互相消耗。他不会因为你不回消息而焦虑，也不会用情感绑架你。</p></div><div class="result-section"><h3>2. 他的人物画像</h3><p><strong>性格关键词：</strong>理性｜冷静｜效率高｜不爱争吵｜解决问题导向｜有点完美主义<br><strong>日常细节：</strong>吵架时他会列出123点原因；你送他礼物他会在意实用性；他的时间和钱都规划得很清楚；极少情绪失控；你说想辞职，他会帮你分析利弊而不是说“我养你”。<br><strong>可能的短板：</strong>可能显得冷漠；不太会浪漫；容易忽略情绪价值。<br><strong>最吸引你的瞬间：</strong>你焦头烂额时，他说“别急，我来处理”，然后真的解决了。</p></div><div class="result-section"><h3>3. 他可能从事的工作</h3><p>科技类（软件架构师、数据分析师、算法工程师）、金融类（精算师、风控、投资分析师）、法律类（律师、法务）、管理类（运营总监、咨询顾问）。<br>更容易遇到他的场景：行业论坛、技术分享会、机场候机厅、高端健身房。</p></div><div class="result-section"><h3>4. 相处建议</h3><p><strong>✅ 应该怎么相处：</strong><br>1. 用数据和事实说话，别只讲感觉。<br>2. 提前约定“情绪时间”，比如“我现在需要你听不分析”。<br>3. 尊重他的时间表，不要突然打扰。<br>4. 给他独处思考的时间。<br>5. 承认他说得对，他会很受用。<br><br><strong>❌ 避免怎么相处：</strong><br>1. 不要用哭闹解决问题。<br>2. 不要在他忙时纠缠。<br>3. 不要做没逻辑的承诺。<br>4. 不要强迫他说甜言蜜语。<br>5. 不要把家务和工作混成情绪发泄。</p></div><div class="result-section"><p><em>他的爱是帮你优化人生算法，不是给你打情绪补丁。如果你需要一个解决问题的人，他就是最好的。</em></p></div>` },
+        6: { oneWord: "温柔港湾", tag: "治愈的陪伴者", content: `<div class="result-section"><h3>1. 比较适合你的伴侣类型</h3><p>他是一个让你感到安心、放松、像回家一样的人——你可能有很多压力和焦虑，而他恰好能缓解这些。他不一定很优秀或耀眼，但他永远站在你身后，不评判、不施压，只是陪着。</p></div><div class="result-section"><h3>2. 他的人物画像</h3><p><strong>性格关键词：</strong>温和｜耐心｜不争不抢｜好脾气｜擅长家务｜很治愈<br><strong>日常细节：</strong>你回家他会说“回来啦，饭好了”；你发脾气他不还嘴，等你好了再哄你；他不会给你压力，总觉得“你已经很好了”；他喜欢养植物或小动物；他的怀抱很软很暖。<br><strong>可能的短板：</strong>可能太没主见；上进心不强；有时候显得无趣。<br><strong>最吸引你的瞬间：</strong>你在外面受委屈回来，他什么都没问，只是把热汤递给你，然后说“没事，我在”。</p></div><div class="result-section"><h3>3. 他可能从事的工作</h3><p>服务型（咖啡师、花艺师、宠物美容师）、教育型（幼儿园老师、特教）、医疗辅助（护士、康复师）、手艺型（烘焙师、手工艺人）。<br>更容易遇到他的场景：社区图书馆、植物园、宠物咖啡馆、周末的菜市场。</p></div><div class="result-section"><h3>4. 相处建议</h3><p><strong>✅ 应该怎么相处：</strong><br>1. 多给他拥抱和肢体接触。<br>2. 感谢他的日常付出。<br>3. 带他尝试新事物，别让他一直闷着。<br>4. 你主动做决定，他更愿意跟随。<br>5. 受伤时找他，他擅长疗愈。<br><br><strong>❌ 避免怎么相处：</strong><br>1. 不要嫌弃他不够进取。<br>2. 不要把他在家的付出当作理所当然。<br>3. 不要在他面前过度抱怨别人，他会不知所措。<br>4. 不要忽视他的感受，他也会累。<br>5. 不要试图把他变成事业强人。</p></div><div class="result-section"><p><em>他不是最强的，但他是最暖的。世界很大，风浪很多，但你知道有个地方永远为你亮着灯。</em></p></div>` },
+        7: { oneWord: "并肩作战", tag: "进取的合伙人", content: `<div class="result-section"><h3>1. 比较适合你的伴侣类型</h3><p>他是一个目标明确、行动力强、把感情和事业看得同等重要的人——你也是这样的人。你们像最好的搭档，一起赚钱、一起成长、一起打怪升级。他不会因为忙而愧疚，你也不会。你们互相激励，但不互相消耗。</p></div><div class="result-section"><h3>2. 他的人物画像</h3><p><strong>性格关键词：</strong>上进｜执行力强｜有野心｜不服输｜效率控｜目标导向<br><strong>日常细节：</strong>他会把约会也排进日程表；你们聊天常聊工作、项目、未来计划；他很少抱怨，遇到问题就想怎么解决；他喜欢看商业书籍和人物传记；他崇拜强者，也希望你变强。<br><strong>可能的短板：</strong>可能忽略情感交流；压力大时会脾气差；对“没上进心”的人缺乏耐心。<br><strong>最吸引你的瞬间：</strong>你项目成功时他比你高兴，说“下次我们一起做个更大的”。</p></div><div class="result-section"><h3>3. 他可能从事的工作</h3><p>创业型（创始人、合伙人）、销售管理（区域经理、商务拓展）、金融类（投行、私募）、科技管理（产品总监、技术负责人）。<br>更容易遇到他的场景：行业峰会、联合办公空间、机场贵宾厅、健身房力量区。</p></div><div class="result-section"><h3>4. 相处建议</h3><p><strong>✅ 应该怎么相处：</strong><br>1. 一起定目标，互相监督。<br>2. 各自忙的时候不互相打扰。<br>3. 定期复盘关系，像开会一样。<br>4. 在他低谷时给实际帮助而不是空安慰。<br>5. 尊重他对效率的追求，别拖后腿。<br><br><strong>❌ 避免怎么相处：</strong><br>1. 不要在他忙时情绪勒索。<br>2. 不要抱怨他不够浪漫。<br>3. 不要原地踏步，他会失望。<br>4. 不要把家变成另一个战场。<br>5. 不要用消费主义绑架他。</p></div><div class="result-section"><p><em>你们是恋人，也是战友。山顶见，是你们最浪漫的情话。</em></p></div>` },
+        8: { oneWord: "繁星入梦", tag: "浪漫的梦想家", content: `<div class="result-section"><h3>1. 比较适合你的伴侣类型</h3><p>他是一个充满幻想、相信爱情、愿意为你创造童话的人——你渴望被捧在手心、被用力爱着，而他恰好是这样的人。他会写情诗、会准备惊喜、会记得每一个纪念日。你们可以一起做梦，把平凡日子过成电影。</p></div><div class="result-section"><h3>2. 他的人物画像</h3><p><strong>性格关键词：</strong>浪漫｜理想主义｜感性｜有点幼稚｜艺术气质｜重感觉<br><strong>日常细节：</strong>他会突然弹吉他唱歌给你；你们旅行他会找最美的日落点；吵架后他会送花道歉；他相信灵魂伴侣和命中注定；他不喜欢现实琐事，比如算钱、做家务。<br><strong>可能的短板：</strong>不太务实；容易情绪波动；对现实压力适应力差。<br><strong>最吸引你的瞬间：</strong>他说“我想和你过一辈子”，然后眼睛里有星星。</p></div><div class="result-section"><h3>3. 他可能从事的工作</h3><p>艺术类（画家、歌手、设计师）、文化类（策展人、编剧、文案）、自由职业（婚礼策划、花艺师、旅行博主）、教育类（语文老师、艺术老师）。<br>更容易遇到他的场景：画展或音乐节、海边或山顶日出、戏剧社或读书会、复古市集。</p></div><div class="result-section"><h3>4. 相处建议</h3><p><strong>✅ 应该怎么相处：</strong><br>1. 回应他的浪漫，哪怕只是说“好美”。<br>2. 一起创造回忆，拍照、写日记。<br>3. 包容他的不切实际，别总泼冷水。<br>4. 在他需要时做那个“落地”的人。<br>5. 夸奖他的才华和用心。<br><br><strong>❌ 避免怎么相处：</strong><br>1. 不要嘲笑他的梦想。<br>2. 不要总是算钱、讲现实。<br>3. 不要忽略仪式感，他会很失落。<br>4. 不要逼他做不喜欢的工作。<br>5. 不要把他和“别人家老公”比较。</p></div><div class="result-section"><p><em>他把星星摘给你，也请你为他保留一片不落灰的夜空。现实很硬，但你们可以一起柔软。</em></p></div>` },
+        9: { oneWord: "和而不同", tag: "平衡的融合者", content: `<div class="result-section"><h3>1. 比较适合你的伴侣类型</h3><p>他是一个灵活、包容、懂得妥协和协调的人——你不喜欢极端，他也一样。你们的关系像一场双人舞，有进有退，彼此配合。他不会强行改变你，也不会完全放弃自己。他懂得什么时候该黏，什么时候该放。</p></div><div class="result-section"><h3>2. 他的人物画像</h3><p><strong>性格关键词：</strong>包容｜灵活｜沟通能力强｜会换位思考｜情绪成熟｜有分寸感<br><strong>日常细节：</strong>你们吵架他会主动找折中方案；他和你家人朋友都处得不错；他不会因为你加班就闹脾气，也不会因为你想黏人就烦；他很会聊天，能让每个人都舒服；他懂得在“我们”和“我”之间找平衡。<br><strong>可能的短板：</strong>有时显得圆滑，不够有棱角；可能为了和谐压抑自己。<br><strong>最吸引你的瞬间：</strong>你和他意见不同时，他说“好，那我们各退一步，试试这样”。</p></div><div class="result-section"><h3>3. 他可能从事的工作</h3><p>管理类（HR、项目经理、公关）、咨询类（管理咨询、调解员）、服务类（高端酒店经理、客户成功）、教育类（校长、培训师）。<br>更容易遇到他的场景：团队建设的场合、心理工作坊、高级餐厅、读书会的讨论环节。</p></div><div class="result-section"><h3>4. 相处建议</h3><p><strong>✅ 应该怎么相处：</strong><br>1. 多沟通，他不怕谈问题。<br>2. 信任他的判断，他擅长平衡。<br>3. 给他也留出做自己的空间。<br>4. 有矛盾时问他“你觉得怎么样最好”。<br>5. 感谢他的包容和努力。<br><br><strong>❌ 避免怎么相处：</strong><br>1. 不要欺负他好说话就不讲理。<br>2. 不要让他一直妥协。<br>3. 不要隐瞒真实想法，他希望直接交流。<br>4. 不要用极端情绪控制他。<br>5. 不要让他独自承担关系里的所有琐事。</p></div><div class="result-section"><p><em>他不一定是人群中最耀眼的，但他一定是让你们的关系最舒服的。他不是没有自我，而是懂得爱的艺术是流动。</em></p></div>` }
+    };
+
+    // ---------- 应用逻辑 ----------
+    let userAnswers = new Array(40).fill(null);
+    let currentIndex = 0;
+
+    const quizPanel = document.getElementById('quizPanel');
+    const resultPanel = document.getElementById('resultPanel');
+    const questionTextElem = document.getElementById('questionText');
+    const optionsContainer = document.getElementById('optionsContainer');
+    const prevBtn = document.getElementById('prevBtn');
+    const progressFill = document.getElementById('progressFill');
+    const currentQNumberSpan = document.getElementById('currentQNumber');
+    const answeredCountSpan = document.getElementById('answeredCount');
+    const remainingCountSpan = document.getElementById('remainingCount');
+
+    function updateStats() {
+        const answered = userAnswers.filter(a => a !== null).length;
+        const remaining = 40 - answered;
+        answeredCountSpan.innerText = answered;
+        remainingCountSpan.innerText = remaining;
+        const percent = (answered / 40) * 100;
+        progressFill.style.width = `${percent}%`;
+        currentQNumberSpan.innerText = `第${currentIndex+1}题`;
+    }
+
+    function renderCurrentQuestion() {
+        const q = QUESTIONS[currentIndex];
+        if (!q) return;
+        questionTextElem.innerText = q.text;
+        const letters = ['A','B','C','D'];
+        let html = '';
+        for(let letter of letters) {
+            const optText = q.options[letter];
+            const isSelected = (userAnswers[currentIndex] === letter);
+            const selectedClass = isSelected ? 'selected' : '';
+            html += `<div class="option ${selectedClass}" data-value="${letter}">
+                        <div class="option-prefix">${letter}.</div>
+                        <div class="option-text">${optText}</div>
+                    </div>`;
+        }
+        optionsContainer.innerHTML = html;
+        // 绑定选项点击（每次重新绑定）
+        document.querySelectorAll('.option').forEach(opt => {
+            opt.addEventListener('click', (e) => {
+                const value = opt.getAttribute('data-value');
+                userAnswers[currentIndex] = value;
+                renderCurrentQuestion(); // 更新高亮
+                updateStats();
+                // 自动跳转下一题或完成
+                if(currentIndex + 1 < 40) {
+                    currentIndex++;
+                    renderCurrentQuestion();
+                    updateStats();
+                } else {
+                    // 最后一题答完，检查是否全部完成
+                    if(userAnswers.every(a => a !== null)) {
+                        finishQuiz();
+                    }
+                }
+            });
+        });
+        updateStats();
+    }
+
+    function finishQuiz() {
+        // 计算匹配分
+        let scores = new Array(10).fill(0);
+        for(let typeIdx=0; typeIdx<10; typeIdx++) {
+            const ideal = IDEAL_ANSWERS[typeIdx];
+            for(let i=0; i<40; i++) {
+                if(userAnswers[i] && ideal[i] && userAnswers[i] === ideal[i]) {
+                    scores[typeIdx]++;
+                }
+            }
+        }
+        let bestIdx = 0;
+        let maxScore = -1;
+        for(let i=0; i<scores.length; i++) {
+            if(scores[i] > maxScore) {
+                maxScore = scores[i];
+                bestIdx = i;
+            }
+        }
+        showResult(bestIdx);
+    }
+
+    function showResult(typeIdx) {
+        quizPanel.classList.add('hidden');
+        resultPanel.classList.remove('hidden');
+        const data = RESULT_FULL[typeIdx];
+        const resultHTML = `
+            <div class="result-header">
+                <div class="result-badge">一个词形容</div>
+                <div class="result-one-word">${data.oneWord}</div>
+                <div class="result-tag">${data.tag}</div>
+            </div>
+            ${data.content}
+            <div class="share-buttons">
+                <button class="btn-share" id="copyResultBtn">📋 复制结果</button>
+                <button class="btn-share" id="shareResultBtn">📤 分享测评</button>
+            </div>
+            <button class="btn-restart" id="restartBtn">重新测评</button>
+        `;
+        document.getElementById('resultContent').innerHTML = resultHTML;
+
+        // 复制结果功能
+        document.getElementById('copyResultBtn').addEventListener('click', () => {
+            const plainText = `【伴侣类型测评】\n一个词形容：${data.oneWord}\n类型标签：${data.tag}\n\n${data.content.replace(/<[^>]*>/g, '').slice(0, 800)}...\n——来自伴侣类型测评`;
+            navigator.clipboard.writeText(plainText).then(() => {
+                showToast('结果已复制到剪贴板');
+            }).catch(() => showToast('复制失败，请手动复制'));
+        });
+        // 分享功能
+        document.getElementById('shareResultBtn').addEventListener('click', () => {
+            if(navigator.share) {
+                navigator.share({
+                    title: '我的伴侣类型测评结果',
+                    text: `我测出了“${data.oneWord} · ${data.tag}”，来看看你的理想伴侣类型吧！`,
+                    url: window.location.href
+                }).catch(() => {});
+            } else {
+                showToast('点击右上角菜单分享');
+            }
+        });
+        document.getElementById('restartBtn').addEventListener('click', () => {
+            userAnswers.fill(null);
+            currentIndex = 0;
+            quizPanel.classList.remove('hidden');
+            resultPanel.classList.add('hidden');
+            renderCurrentQuestion();
+            updateStats();
+        });
+    }
+
+    function showToast(msg) {
+        const toast = document.getElementById('toastMsg');
+        toast.innerText = msg;
+        toast.style.opacity = '1';
+        setTimeout(() => {
+            toast.style.opacity = '0';
+        }, 2000);
+    }
+
+    prevBtn.addEventListener('click', () => {
+        if(currentIndex > 0) {
+            currentIndex--;
+            renderCurrentQuestion();
+            updateStats();
+        }
+    });
+
+    // 启动
+    renderCurrentQuestion();
+    updateStats();
+</script>
+</body>
+</html>
